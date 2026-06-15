@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GASE: Gaussian Splatting–Based Automated System for Reconstructing Embodied-Simulation Training Scenarios</title>
+  <meta name="description" content="GASE project page — Gaussian Splatting–Based Automated System for Reconstructing Embodied-Simulation Training Scenarios">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Icons (Academicons + FontAwesome) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="static/css/style.css">
+
+  <!-- 3D model viewer -->
+  <script type="module" src="static/js/model-viewer.min.js"></script>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     HERO
+     ════════════════════════════════════════════════════════════ -->
+<header class="hero">
+  <h1>GASE: Gaussian Splatting–Based Automated System for Reconstructing Embodied-Simulation Training Scenarios</h1>
+
+  <div class="authors">
+    <strong>
+      Jiawei Zhang<sup>2,4</sup>,
+      Yiming Yan<sup>3,4</sup>,
+      Chao Liang<sup>4,*</sup>,
+      Nuo Xu<sup>4</sup>,<br>
+      Seson Sun<sup>1,4</sup>,
+      Qichen Zhang<sup>4</sup>,
+      Yuhao Xu<sup>1</sup>,
+      Yantai Yang<sup>1</sup>,
+      Yingqiao Wang<sup>1</sup>,<br>
+      Qin Jin<sup>2,†</sup>,
+      Zhipeng Zhang<sup>1,†</sup>
+    </strong>
+  </div>
+  <div class="affiliations">
+    <sup>1</sup> AutoLab, SAI, Shanghai Jiao Tong University<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<sup>2</sup> AIM3 Lab, School of Information, Renmin University of China<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<sup>3</sup> Wuhan University &nbsp;&nbsp;
+    <sup>4</sup> Research Lab, Anyverse Dynamics<br>
+    <span style="font-size:0.85em;">
+      <sup>*</sup>Project Leader &nbsp;&nbsp;&nbsp;&nbsp;
+      <sup>†</sup>Corresponding Authors
+    </span>
+  </div>
+
+  <div class="link-row">
+    <a class="link-btn" href="#" target="_blank">
+      <i class="ai ai-arxiv"></i> arXiv
+    </a>
+    <span class="link-btn outline disabled" style="opacity:0.5;pointer-events:none;cursor:default;">
+      <i class="fa-brands fa-github"></i> Code (coming soon)
+    </span>
+    <span class="link-btn outline disabled" style="opacity:0.5;pointer-events:none;cursor:default;">
+      <i class="fa-solid fa-database"></i> Data (coming soon)
+    </span>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════════
+     ABSTRACT
+     ════════════════════════════════════════════════════════════ -->
+<section class="abstract">
+  <h2 class="section-title">Abstract</h2>
+  <p>
+    Training embodied agents in the real world requires skilled operators and expensive hardware. Simulation environments offer a compelling alternative by enabling large-scale, cost-effective data augmentation. Consequently, rapidly constructing high-fidelity simulation scenes with a minimal sim-to-real gap has become a critical objective in robot learning. While reconstruction-based methods provide superior visual quality, current workflows are hindered by inefficient data acquisition and subpar foreground object extraction. We thus propose GASE, a highly automated system for simulation scene construction. GASE leverages multi-view video streams from panoramic camera arrays to enable rapid environment scanning. To ensure high-quality asset generation, our pipeline introduces a camera-pose-based strategy that robustly extracts objects across frames in the 2D domain, followed by high-fidelity scene inpainting. Foreground objects and the static background are then reconstructed independently and seamlessly imported into physics simulators for policy training. Extensive experiments demonstrate that GASE outperforms existing 3D Gaussian-based methods in segmentation accuracy by over 10% while achieving state-of-the-art inpainting quality. Furthermore, real-robot deployments across manipulation and navigation tasks maintains a performance gap of less than 10% compared to policies trained purely on real-world data. These results confirm that GASE provides an efficient and highly effective solution for bridging the sim-to-real gap. Code will be released.
+  </p>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     VIDEO
+     ════════════════════════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">Introduction Video</h2>
+  <div class="video-wrapper">
+    <video src="static/videos/introvideo.mp4" controls autoplay muted playsinline style="width:100%;"></video>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     PIPELINE
+     ════════════════════════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">Method Overview</h2>
+  <div class="figure-box">
+    <img src="static/images/pipeline.png" alt="GASE pipeline overview">
+    <p class="caption">
+      <strong>The overall pipeline of GASE.</strong>
+      Replace this caption with a brief description of the method.
+    </p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     RESULTS: 3D Gaussian Scene Reconstruction
+     ════════════════════════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">3D Gaussian Scene Reconstruction</h2>
+  <p class="subsection-desc">
+    Select a scene and an object to compare videos: left is full scene, right is the object-removed scene.
+  </p>
+
+  <div class="combo-selector" id="gs-combo">
+    <div class="combo-row">
+      <span class="combo-label">Scene</span>
+      <div class="pill-group" data-role="scene">
+        <button class="pill active" data-value="livingroom">Livingroom</button>
+        <button class="pill" data-value="sundries">Sundries</button>
+      </div>
+    </div>
+    <div class="combo-row">
+      <span class="combo-label">Object</span>
+      <div class="pill-group" data-role="view" id="gs-view-pills"></div>
+    </div>
+  </div>
+
+  <div id="gs-display">
+    <div class="figure-box" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div>
+        <p class="caption"><strong>Full Scene</strong></p>
+        <video id="gs-video-left" class="panel-video" autoplay loop muted playsinline></video>
+      </div>
+      <div>
+        <p class="caption"><strong>Object Removed</strong></p>
+        <video id="gs-video-right" class="panel-video" autoplay loop muted playsinline></video>
+      </div>
+    </div>
+    <p class="caption" id="gs-caption"></p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     RESULTS: Object Generation
+     ════════════════════════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">Object Generation</h2>
+  <p class="subsection-desc">
+    Interactive 3D models generated by GASE. Drag to rotate, scroll to zoom.
+  </p>
+
+  <div class="tab-group" data-tab-group="obj-scene">
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="obj-scene-coffee">Coffee</button>
+      <button class="tab-btn" data-tab="obj-scene-sundries">Sundries</button>
+    </div>
+
+    <!-- Coffee — Kettle, Cup, Bag -->
+    <div class="tab-panel active" id="obj-scene-coffee">
+      <div class="obj-grid">
+        <div class="obj-card">
+          <model-viewer
+            src="static/models/coffee/kettle.glb"
+            auto-rotate camera-controls touch-action="pan-y"
+            shadow-intensity="1" exposure="1"
+            alt="Kettle 3D model">
+          </model-viewer>
+          <p class="obj-label">Kettle</p>
+        </div>
+        <div class="obj-card">
+          <model-viewer
+            src="static/models/coffee/cup.glb"
+            auto-rotate camera-controls touch-action="pan-y"
+            shadow-intensity="1" exposure="1"
+            alt="Cup 3D model">
+          </model-viewer>
+          <p class="obj-label">Cup</p>
+        </div>
+        <div class="obj-card">
+          <model-viewer
+            src="static/models/coffee/bag.glb"
+            auto-rotate camera-controls touch-action="pan-y"
+            shadow-intensity="1" exposure="1"
+            alt="Bag 3D model">
+          </model-viewer>
+          <p class="obj-label">Bag</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sundries — Bottle, Box, Coke -->
+    <div class="tab-panel" id="obj-scene-sundries">
+      <div class="obj-grid">
+        <div class="obj-card">
+          <model-viewer
+            src="static/models/sundries/bottle.glb"
+            auto-rotate camera-controls touch-action="pan-y"
+            shadow-intensity="1" exposure="1"
+            alt="Bottle 3D model">
+          </model-viewer>
+          <p class="obj-label">Bottle</p>
+        </div>
+        <div class="obj-card">
+          <model-viewer
+            src="static/models/sundries/box.glb"
+            auto-rotate camera-controls touch-action="pan-y"
+            shadow-intensity="1" exposure="1"
+            alt="Box 3D model">
+          </model-viewer>
+          <p class="obj-label">Box</p>
+        </div>
+        <div class="obj-card">
+          <model-viewer
+            src="static/models/sundries/coke.glb"
+            auto-rotate camera-controls touch-action="pan-y"
+            shadow-intensity="1" exposure="1"
+            alt="Coke Can 3D model">
+          </model-viewer>
+          <p class="obj-label">Coke</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     RESULTS: Real-Robot Experiments
+     ════════════════════════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">Real-Robot Experiments</h2>
+  <p class="subsection-desc">
+    Select a transfer method and a task to watch the demonstration.
+  </p>
+
+  <div class="combo-selector" id="robot-combo">
+    <div class="combo-row">
+      <span class="combo-label">Method</span>
+      <div class="pill-group" data-role="method">
+        <button class="pill active" data-value="sim2real">Sim2Real</button>
+        <button class="pill" data-value="real2real">Real2Real</button>
+      </div>
+    </div>
+    <div class="combo-row">
+      <span class="combo-label">Task</span>
+      <div class="pill-group" data-role="task">
+        <button class="pill active" data-value="bottle">Put the bottle into the box.</button>
+        <button class="pill" data-value="coke">Grasp cola can.</button>
+        <button class="pill" data-value="cup">Push the cup over.</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="robot-display">
+    <div class="figure-box">
+      <div class="robot-video-shell" id="robot-video-shell">
+        <video id="robot-video" class="panel-video" autoplay loop muted playsinline></video>
+      </div>
+      <div id="robot-placeholder" class="placeholder-gif ratio-16-9" style="display:none;">
+        <i class="fa-solid fa-film"></i> <span>Video coming soon</span>
+      </div>
+      <p class="caption" id="robot-caption"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     BIBTEX
+     ════════════════════════════════════════════════════════════ -->
+<section>
+  <h2 class="section-title">BibTeX</h2>
+  <div class="bibtex-block" id="bibtex">
+    <button class="copy-btn" onclick="copyBibtex()">Copy</button>
+@article{gase2026,
+  title   = {GASE: Gaussian Splatting--Based Automated System for Reconstructing Embodied-Simulation Training Scenarios},
+  author  = {Zhang, Jiawei and Yan, Yiming and Liang, Chao and Xu, Nuo and Sun, Seson and Zhang, Qichen and Xu, Yuhao and Yang, Yantai and Wang, Yingqiao and Jin, Qin and Zhang, Zhipeng},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════════ -->
+<footer>
+  This page was built using the
+  <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>.
+  Licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.
+</footer>
+
+<script>
+function copyBibtex() {
+  const bib = document.getElementById('bibtex').innerText.replace('Copy\n','').trim();
+  navigator.clipboard.writeText(bib).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+/* ── Standard tab groups ─────────────────────────────────── */
+document.querySelectorAll('.tab-group').forEach(group => {
+  const bar = group.querySelector(':scope > .tab-bar');
+  if (!bar) return;
+  const btns   = bar.querySelectorAll('.tab-btn');
+  const panels = group.querySelectorAll(':scope > .tab-panel');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+});
+
+/* ══════════════════════════════════════════════════════════
+   3D Gaussian Scene Reconstruction — dynamic view pills
+   ══════════════════════════════════════════════════════════ */
+(function() {
+  const sceneData = {
+    livingroom: [
+      {
+        key: 'microwave',
+        label: 'Microwave',
+        fullVideo: 'static/videos/livingroom/scene_livingroom_all_microwave.mp4',
+        removedVideo: 'static/videos/livingroom/scene_livingroom_microwave.mp4',
+        caption: 'Livingroom scene: <strong>Microwave</strong> comparison (left: full scene, right: removed).'
+      },
+      {
+        key: 'bin',
+        label: 'Bin',
+        fullVideo: 'static/videos/livingroom/scene_livingroom_all_bin.mp4',
+        removedVideo: 'static/videos/livingroom/scene_livingroom_bin.mp4',
+        caption: 'Livingroom scene: <strong>Bin</strong> comparison (left: full scene, right: removed).'
+      },
+    ],
+    sundries: [
+      {
+        key: 'bottle',
+        label: 'Bottle',
+        fullVideo: 'static/videos/sundries/scene_sundries_all_bottle.mp4',
+        removedVideo: 'static/videos/sundries/scene_sundries_bottle.mp4',
+        caption: 'Sundries scene: <strong>Bottle</strong> comparison (left: full scene, right: removed).'
+      },
+      {
+        key: 'coke',
+        label: 'Coke',
+        fullVideo: 'static/videos/sundries/scene_sundries_all_coke.mp4',
+        removedVideo: 'static/videos/sundries/scene_sundries_coke.mp4',
+        caption: 'Sundries scene: <strong>Coke</strong> comparison (left: full scene, right: removed).'
+      },
+    ],
+  };
+
+  const combo     = document.getElementById('gs-combo');
+  const pillGroup = document.getElementById('gs-view-pills');
+  const videoLeft = document.getElementById('gs-video-left');
+  const videoRight = document.getElementById('gs-video-right');
+  const captionEl = document.getElementById('gs-caption');
+
+  function showVideo(entry) {
+    videoLeft.src = entry.fullVideo;
+    videoRight.src = entry.removedVideo;
+    videoLeft.play();
+    videoRight.play();
+    captionEl.innerHTML = entry.caption;
+  }
+
+  function buildViewPills(sceneKey) {
+    const views = sceneData[sceneKey] || [];
+    pillGroup.innerHTML = '';
+    views.forEach((v, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'pill' + (i === 0 ? ' active' : '');
+      btn.dataset.value = v.key;
+      btn.textContent = v.label;
+      btn.addEventListener('click', () => {
+        pillGroup.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        showVideo(v);
+      });
+      pillGroup.appendChild(btn);
+    });
+    if (views.length) showVideo(views[0]);
+  }
+
+  combo.querySelectorAll('[data-role="scene"] .pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      combo.querySelectorAll('[data-role="scene"] .pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      buildViewPills(pill.dataset.value);
+    });
+  });
+
+  buildViewPills('livingroom');
+})();
+
+/* ══════════════════════════════════════════════════════════
+   Real-Robot Experiments — method + task combo
+   ══════════════════════════════════════════════════════════ */
+(function() {
+  const taskNames = {
+    bottle: 'Put the bottle into the box.',
+    coke:   'Grasp cola can.',
+    cup:    'Push the cup over.',
+  };
+  const methodLabels = { sim2real: 'Sim2Real', real2real: 'Real2Real' };
+
+  const videoMap = {
+    'sim2real|bottle': 'static/videos/sim2real/bottle.mp4',
+    'sim2real|coke':   'static/videos/sim2real/coke.mp4',
+    'sim2real|cup':    'static/videos/sim2real/cup.mp4',
+    'real2real|bottle': 'static/videos/real2real/bottle.mp4',
+    'real2real|coke':   'static/videos/real2real/coke.mp4',
+    'real2real|cup':    'static/videos/real2real/cup.mp4',
+  };
+
+  const combo     = document.getElementById('robot-combo');
+  const shellEl   = document.getElementById('robot-video-shell');
+  const videoEl   = document.getElementById('robot-video');
+  const phEl      = document.getElementById('robot-placeholder');
+  const captionEl = document.getElementById('robot-caption');
+  let rotateMode = false;
+
+  function applyRotatedCoverScale() {
+    if (!rotateMode) return;
+    const cw = shellEl.clientWidth || 1;
+    const ch = shellEl.clientHeight || 1;
+    const vw = videoEl.videoWidth || 1;
+    const vh = videoEl.videoHeight || 1;
+    // After -90deg, video axes swap; scale to ensure full cover.
+    const scale = Math.max(cw / ch, vh / vw);
+    videoEl.style.transform = 'translate(-50%, -50%) rotate(-90deg) scale(' + scale + ')';
+  }
+
+  function update() {
+    const method = combo.querySelector('[data-role="method"] .pill.active')?.dataset.value;
+    const task   = combo.querySelector('[data-role="task"] .pill.active')?.dataset.value;
+    const src    = videoMap[method + '|' + task];
+    rotateMode = method === 'real2real' && task === 'cup';
+    if (src) {
+      videoEl.src = src;
+      videoEl.style.display = '';
+      shellEl.style.display = '';
+      shellEl.classList.toggle('robot-video-shell--real2real-cup-ccw90', rotateMode);
+      // Force orientation here too, in case stylesheet cache/selector misses.
+      if (rotateMode) {
+        videoEl.style.position = 'absolute';
+        videoEl.style.top = '50%';
+        videoEl.style.left = '50%';
+        videoEl.style.width = 'auto';
+        videoEl.style.height = '100%';
+        videoEl.style.maxWidth = 'none';
+        videoEl.style.transformOrigin = 'center center';
+        videoEl.onloadedmetadata = applyRotatedCoverScale;
+        applyRotatedCoverScale();
+      } else {
+        videoEl.onloadedmetadata = null;
+        videoEl.style.position = '';
+        videoEl.style.top = '';
+        videoEl.style.left = '';
+        videoEl.style.width = '';
+        videoEl.style.height = '';
+        videoEl.style.maxWidth = '';
+        videoEl.style.transform = '';
+        videoEl.style.transformOrigin = '';
+      }
+      phEl.style.display = 'none';
+      videoEl.play();
+    } else {
+      videoEl.style.display = 'none';
+      shellEl.style.display = 'none';
+      shellEl.classList.remove('robot-video-shell--real2real-cup-ccw90');
+      videoEl.onloadedmetadata = null;
+      videoEl.style.position = '';
+      videoEl.style.top = '';
+      videoEl.style.left = '';
+      videoEl.style.width = '';
+      videoEl.style.height = '';
+      videoEl.style.maxWidth = '';
+      videoEl.style.transform = '';
+      videoEl.style.transformOrigin = '';
+      phEl.style.display = '';
+    }
+    captionEl.innerHTML = '<strong>' + methodLabels[method] + '</strong> — ' + taskNames[task];
+  }
+
+  combo.querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const group = pill.closest('.pill-group');
+      group.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      update();
+    });
+  });
+
+  window.addEventListener('resize', applyRotatedCoverScale);
+  update();
+})();
+</script>
+
+</body>
+</html>
